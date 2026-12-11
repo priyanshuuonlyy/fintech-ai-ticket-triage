@@ -1,0 +1,74 @@
+[
+  {
+    "ticket_id": "TKT-1001",
+    "channel": "Merchant Escalation Portal",
+    "domain": "fintech_upi",
+    "subject": "Customer debited via UPI QR but merchant dashboard shows PENDING for 18 hours",
+    "body": "Merchant ID MID_904218 reports customer paid INR 4,850 via UPI Intent yesterday at 19:12 IST. Customer bank statement shows debit with UTR 434218990123 and RRN 991204881122, but BharatPe/PSP merchant ledger still marks tx as PENDING (PSP code U30). No webhook callback received on merchant POS terminal.",
+    "elapsed_hours": 18,
+    "reported_by": "Merchant"
+  },
+  {
+    "ticket_id": "TKT-1002",
+    "channel": "API Support Slack / L2 Queue",
+    "domain": "fintech_settlement",
+    "subject": "T+1 settlement batch missing INR 1,42,300 payout; risk lien flag suspected",
+    "body": "Enterprise merchant MID_778102 did not receive T+1 settlement batch SETTLE_20261208 despite 84 SUCCESS UPI transactions. Reconciliation API /v2/settlements returns status ON_HOLD with internal code RISK_VELOCITY_REVIEW and callback HMAC verification errors on staging.",
+    "elapsed_hours": 30,
+    "reported_by": "Key Account Ops"
+  },
+  {
+    "ticket_id": "TKT-1003",
+    "channel": "Merchant Support Chat",
+    "domain": "fintech_upi",
+    "subject": "How to download GST invoice and monthly settlement statement",
+    "body": "Merchant MID_331904 wants to know where to download the November 2026 GST tax invoice and CSV settlement report from the merchant dashboard.",
+    "elapsed_hours": 1,
+    "reported_by": "Merchant"
+  },
+  {
+    "ticket_id": "TKT-1004",
+    "channel": "Voice Escalation (L2)",
+    "domain": "ecommerce_refund",
+    "subject": "Refund not credited 9 days after return pickup completed",
+    "body": "Order ID ORD-408-9921401-7721882 (INR 12,999) was picked up by carrier on Nov 30 and marked RETURN_DELIVERED_TO_FC, but refund state is stuck at REFUND_INITIATED_RETRY_FAILED. Customer was charged twice during initial checkout and wants immediate escalation.",
+    "elapsed_hours": 216,
+    "reported_by": "Customer"
+  },
+  {
+    "ticket_id": "TKT-1005",
+    "channel": "E-Commerce Chat",
+    "domain": "ecommerce_order",
+    "subject": "Address update request before shipment dispatch",
+    "body": "Customer wants to change delivery flat number for Order ID ORD-112-4401928-1102931 placed 20 minutes ago. Item status is NOT_YET_SHIPPED.",
+    "elapsed_hours": 0.3,
+    "reported_by": "Customer"
+  },
+  {
+    "ticket_id": "TKT-1006",
+    "channel": "Merchant Escalation Queue",
+    "domain": "fintech_api",
+    "subject": "Webhook signature verification failing across all dynamic QR callbacks",
+    "body": "Merchant MID_550192 rotated API keys at 02:00 IST. Since then, all dynamic QR payment callbacks fail with HTTP 401 invalid X-Webhook-Signature. Live checkout conversion dropped to zero across 14 retail stores.",
+    "elapsed_hours": 3,
+    "reported_by": "Merchant Dev Team"
+  },
+  {
+    "ticket_id": "TKT-1007",
+    "channel": "Merchant Voice Support",
+    "domain": "fintech_upi",
+    "subject": "Double debit reported on single UPI collect request",
+    "body": "Customer paid INR 1,250 twice due to NPCI timeout (code BT) on merchant MID_619044. UTR 434299810021 succeeded and UTR 434299810099 shows DEEMED status; merchant received only one credit.",
+    "elapsed_hours": 5,
+    "reported_by": "Merchant"
+  },
+  {
+    "ticket_id": "TKT-1008",
+    "channel": "E-Commerce Escalation Desk",
+    "domain": "ecommerce_order",
+    "subject": "Carrier marked package delivered but OTP/POD missing for high-value item",
+    "body": "Order ID ORD-991-7712034-5501921 (INR 54,500) shows DELIVERED at 14:10 without buyer OTP verification. Geo-fence telemetry shows carrier scan 4.2 km away from delivery pin.",
+    "elapsed_hours": 6,
+    "reported_by": "Customer"
+  }
+]
