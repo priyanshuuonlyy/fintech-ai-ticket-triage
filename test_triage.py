@@ -62,9 +62,28 @@ class TestTriageEngine(unittest.TestCase):
             },
         )
         self.assertEqual(ok_resp.status_code, 200)
+        self.assertEqual(ok_resp.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(ok_resp.headers.get("X-Frame-Options"), "DENY")
         payload = ok_resp.get_json()
         self.assertEqual(payload["support_tier"], "L2")
         self.assertEqual(payload["extracted_telemetry"]["utr_numbers"], ["434200001111"])
+
+    def test_flask_security_and_validation_guards(self) -> None:
+        flask_app = create_flask_app()
+        client = flask_app.test_client()
+
+        bad_hours = client.post(
+            "/api/triage",
+            json={"subject": "UPI test", "body": "Checking hours validation", "elapsed_hours": "not-a-number"},
+        )
+        self.assertEqual(bad_hours.status_code, 400)
+
+        oversized = client.post(
+            "/api/triage",
+            data=("{" + '"body":"' + ("x" * (70 * 1024)) + '"}'),
+            content_type="application/json",
+        )
+        self.assertEqual(oversized.status_code, 413)
 
 
 if __name__ == "__main__":

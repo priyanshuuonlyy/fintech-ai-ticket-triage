@@ -490,13 +490,23 @@ def maybe_refine_with_llm(baseline: TriageResult) -> TriageResult:
     return baseline
 
 
+def _parse_elapsed_hours(raw_value: Any) -> float:
+    """Safely parse ticket age in hours, clamping negatives to 0.0."""
+    if raw_value in (None, ""):
+        return 0.0
+    hours = float(raw_value)
+    if hours < 0 or hours > 87600:
+        raise ValueError("elapsed_hours must be between 0 and 87600")
+    return hours
+
+
 def triage_ticket(ticket: dict[str, Any], use_llm: bool = True) -> TriageResult:
     """Run deterministic extraction/classification and optional LLM synthesis on one ticket."""
-    ticket_id = str(ticket.get("ticket_id") or "CUSTOM-001")
-    subject = str(ticket.get("subject") or "").strip()
-    body = str(ticket.get("body") or "").strip()
+    ticket_id = str(ticket.get("ticket_id") or "CUSTOM-001")[:64]
+    subject = str(ticket.get("subject") or "").strip()[:1000]
+    body = str(ticket.get("body") or "").strip()[:10000]
     combined_text = f"{subject}\n{body}".strip()
-    elapsed_hours = float(ticket.get("elapsed_hours") or 0.0)
+    elapsed_hours = _parse_elapsed_hours(ticket.get("elapsed_hours"))
 
     telemetry = extract_telemetry(combined_text)
     rule, confidence = select_rule(combined_text)
@@ -627,6 +637,11 @@ HTML_DASHBOARD = """<!DOCTYPE html>
         body: JSON.stringify(payload)
       });
       const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("badges").textContent = "";
+        document.getElementById("meta").textContent = "Validation Error (" + res.status + "): " + (data.error || "Invalid request");
+        return;
+      }
       renderResult(data);
     }
 
@@ -668,7 +683,18 @@ def create_flask_app(sample_path: Path = DEFAULT_SAMPLE_PATH) -> Any:
     from flask import Flask, Response, jsonify, request
 
     app = Flask(__name__)
+    app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
     samples = load_sample_tickets(sample_path) if sample_path.is_file() else []
+
+    @app.after_request
+    def apply_security_headers(response: Response) -> Response:
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'"
+        )
+        return response
 
     @app.get("/")
     def index() -> Response:
@@ -681,10 +707,15 @@ def create_flask_app(sample_path: Path = DEFAULT_SAMPLE_PATH) -> Any:
 
     @app.post("/api/triage")
     def api_triage() -> tuple[Response, int] | Response:
-        payload = request.get_json(silent=True) or {}
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return jsonify({"error": "Request body must be a JSON object."}), 400
         if not str(payload.get("subject", "")).strip() and not str(payload.get("body", "")).strip():
             return jsonify({"error": "Provide at least 'subject' or 'body'."}), 400
-        result = triage_ticket(payload)
+        try:
+            result = triage_ticket(payload)
+        except (TypeError, ValueError) as exc:
+            return jsonify({"error": f"Invalid ticket field: {exc}"}), 400
         return jsonify(result.to_dict())
 
     return app
