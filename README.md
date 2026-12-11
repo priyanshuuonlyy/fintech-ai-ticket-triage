@@ -130,4 +130,4 @@ python -m unittest -v test_triage.py
 
 ## Author
 
-**Priyanshu Deshlan** · [priyanshuonly@gmail.com](mailto:priyanshuonly@gmail.com) · [GitHub](https://github.com/priyanshuuonlyy)
+**Priyanshu Deshlan** · [priyanshuuonlyy@gmail.com](mailto:priyanshuuonlyy@gmail.com) · [GitHub](https://github.com/priyanshuuonlyy)
